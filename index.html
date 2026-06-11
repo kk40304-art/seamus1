@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Welcome Seamus - HSK Practice</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;min-height:100vh;background:linear-gradient(rgba(255,245,190,.78),rgba(255,245,190,.78)),url('https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=1600&q=80');background-size:cover;background-position:center;color:#2d2100} .wrap{max-width:980px;margin:0 auto;padding:24px}.card{background:rgba(255,255,255,.92);border-radius:22px;padding:28px;box-shadow:0 8px 30px rgba(0,0,0,.18);margin-top:24px}.center{text-align:center}h1{font-size:46px;margin:18px 0}h2{margin-top:0}.btn{border:0;border-radius:14px;padding:14px 24px;background:#f0b400;color:#241800;font-weight:bold;font-size:18px;cursor:pointer;margin:8px}.btn:hover{filter:brightness(.95)}.hidden{display:none}.hanzi{font-size:54px;font-weight:bold;line-height:1.1}.pinyin{font-size:24px;color:#7a5300;margin-top:6px}.options{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:14px;margin-top:24px}.option{background:#fff;border:3px solid #d8c58a;border-radius:16px;padding:18px;font-size:20px;cursor:pointer;min-height:64px}.option.correct,.slot.correct{border-color:#21a453!important;background:#dcffdf!important}.option.wrong,.slot.wrong{border-color:#d92d20!important;background:#ffe0dd!important}.topbar{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:bold}.feedback{font-size:22px;font-weight:bold;min-height:32px;margin-top:18px}.small{font-size:14px;color:#5b4a11}.grammar-layout{display:grid;grid-template-columns:1fr;gap:18px}.sentence{font-size:26px;font-weight:bold;margin:12px 0}.bank,.answer{display:flex;flex-wrap:wrap;gap:10px;min-height:78px;padding:14px;border-radius:14px}.bank{background:#fff7cf;border:2px dashed #c9a437}.answer{background:#f7f7f7;border:3px dashed #999}.tile{user-select:none;cursor:grab;border:2px solid #bfa24f;border-radius:12px;background:white;padding:8px 13px;text-align:center;min-width:78px}.tile .zh{font-size:24px;font-weight:bold}.tile .py{font-size:13px;color:#7a5300}.slot{border-radius:16px;padding:12px;min-height:92px}.result{font-size:28px}.correct-answer{margin-top:12px;padding:12px;background:#eaffea;border-left:6px solid #21a453;border-radius:10px}.progress{height:14px;background:#eee;border-radius:999px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:#f0b400;transition:.3s}.footerBtns{margin-top:18px}.mode-note{font-size:18px;line-height:1.6}</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="cover" class="card center">
+    <h1>Welcome Seamus</h1>
+    <p class="mode-note">HSK Practice: Vocabulary + Grammar</p>
+    <button class="btn" onclick="startGame()">Start Game</button>
+  </section>
+
+  <section id="vocabSec" class="card hidden">
+    <div class="topbar"><div>Level 1: Vocabulary</div><div id="vocabCount"></div></div>
+    <div class="progress"><div id="vocabBar" class="bar"></div></div>
+    <div class="center" style="margin-top:28px">
+      <div id="qHanzi" class="hanzi"></div>
+      <div id="qPinyin" class="pinyin"></div>
+    </div>
+    <div id="options" class="options"></div>
+    <div id="vocabFeedback" class="feedback center"></div>
+    <div class="center footerBtns"><button id="vocabNext" class="btn hidden" onclick="nextVocab()">Next</button></div>
+  </section>
+
+  <section id="grammarSec" class="card hidden">
+    <div class="topbar"><div>Level 2: Grammar - 在 + place + action</div><div id="grammarCount"></div></div>
+    <div class="progress"><div id="grammarBar" class="bar"></div></div>
+    <p class="small">Drag the Chinese blocks into the answer box in the correct order.</p>
+    <div class="sentence" id="engSentence"></div>
+    <div id="answer" class="answer slot" ondragover="allowDrop(event)" ondrop="dropToAnswer(event)"></div>
+    <h3>Word Bank</h3>
+    <div id="bank" class="bank" ondragover="allowDrop(event)" ondrop="dropToBank(event)"></div>
+    <div id="grammarFeedback" class="feedback center"></div>
+    <div id="correctAnswer" class="correct-answer hidden"></div>
+    <div class="center footerBtns">
+      <button id="checkGrammar" class="btn" onclick="checkGrammar()">Check</button>
+      <button id="grammarNext" class="btn hidden" onclick="nextGrammar()">Next</button>
+    </div>
+  </section>
+
+  <section id="resultSec" class="card center hidden">
+    <h1>Finished!</h1>
+    <div id="scoreText" class="result"></div>
+    <p id="comment"></p>
+    <button class="btn" onclick="location.reload()">Restart</button>
+  </section>
+</div>
+<script>
+const vocab=[
+{zh:'吃',py:'chī',en:'eat'},{zh:'饭',py:'fàn',en:'rice'},{zh:'吃饭',py:'chī fàn',en:'have a meal'},{zh:'跑',py:'pǎo',en:'run'},{zh:'跑步',py:'pǎo bù',en:'running / jogging'},{zh:'会',py:'huì',en:'can / will'},{zh:'好',py:'hǎo',en:'good'},{zh:'运动',py:'yùn dòng',en:'exercise'},{zh:'桌子',py:'zhuō zi',en:'table'},{zh:'它',py:'tā',en:'it'},{zh:'常常',py:'cháng cháng',en:'often'},{zh:'对不起',py:'duì bu qǐ',en:'sorry'},{zh:'因为',py:'yīn wèi',en:'because'},{zh:'学校',py:'xué xiào',en:'school'},{zh:'几',py:'jǐ',en:'how many'},{zh:'岁',py:'suì',en:'years old'},{zh:'一',py:'yī',en:'1'},{zh:'二',py:'èr',en:'2'},{zh:'三',py:'sān',en:'3'},{zh:'四',py:'sì',en:'4'},{zh:'五',py:'wǔ',en:'5'},{zh:'六',py:'liù',en:'6'},{zh:'七',py:'qī',en:'7'},{zh:'八',py:'bā',en:'8'},{zh:'九',py:'jiǔ',en:'9'},{zh:'十',py:'shí',en:'10'},{zh:'年',py:'nián',en:'year'},{zh:'房子',py:'fáng zi',en:'house'},{zh:'谁',py:'shéi',en:'who'},{zh:'儿子',py:'ér zi',en:'son'},{zh:'了',py:'le',en:'completed action / change of state'},{zh:'哪里',py:'nǎ lǐ',en:'where'},{zh:'在',py:'zài',en:'at / in / on'},{zh:'口',py:'kǒu',en:'measure word for population'}];
+const grammar=[
+{en:'I eat at school.',parts:[['我','wǒ'],['在','zài'],['学校','xué xiào'],['吃饭','chī fàn']]},
+{en:'He runs at school.',parts:[['他','tā'],['在','zài'],['学校','xué xiào'],['跑步','pǎo bù']]},
+{en:'She eats at home.',parts:[['她','tā'],['在','zài'],['房子','fáng zi'],['吃饭','chī fàn']]},
+{en:'My son runs at school.',parts:[['我的','wǒ de'],['儿子','ér zi'],['在','zài'],['学校','xué xiào'],['跑步','pǎo bù']]},
+{en:'The teacher eats at school.',parts:[['老师','lǎo shī'],['在','zài'],['学校','xué xiào'],['吃饭','chī fàn']]},
+{en:'I exercise at school.',parts:[['我','wǒ'],['在','zài'],['学校','xué xiào'],['运动','yùn dòng']]},
+{en:'He eats at the table.',parts:[['他','tā'],['在','zài'],['桌子','zhuō zi'],['吃饭','chī fàn']]},
+{en:'She runs at school often.',parts:[['她','tā'],['常常','cháng cháng'],['在','zài'],['学校','xué xiào'],['跑步','pǎo bù']]},
+{en:'I often eat at home.',parts:[['我','wǒ'],['常常','cháng cháng'],['在','zài'],['房子','fáng zi'],['吃饭','chī fàn']]},
+{en:'Who runs at school?',parts:[['谁','shéi'],['在','zài'],['学校','xué xiào'],['跑步','pǎo bù']]},
+{en:'Where do you eat?',parts:[['你','nǐ'],['在','zài'],['哪里','nǎ lǐ'],['吃饭','chī fàn']]},
+{en:'Where does he run?',parts:[['他','tā'],['在','zài'],['哪里','nǎ lǐ'],['跑步','pǎo bù']]},
+{en:'The son eats at school.',parts:[['儿子','ér zi'],['在','zài'],['学校','xué xiào'],['吃饭','chī fàn']]},
+{en:'The son runs at home.',parts:[['儿子','ér zi'],['在','zài'],['房子','fáng zi'],['跑步','pǎo bù']]},
+{en:'I can run at school.',parts:[['我','wǒ'],['会','huì'],['在','zài'],['学校','xué xiào'],['跑步','pǎo bù']]},
+{en:'He can eat at school.',parts:[['他','tā'],['会','huì'],['在','zài'],['学校','xué xiào'],['吃饭','chī fàn']]},
+{en:'She can exercise at home.',parts:[['她','tā'],['会','huì'],['在','zài'],['房子','fáng zi'],['运动','yùn dòng']]},
+{en:'I am sorry, I eat at school.',parts:[['对不起','duì bu qǐ'],['我','wǒ'],['在','zài'],['学校','xué xiào'],['吃饭','chī fàn']]},
+{en:'Because he eats at school.',parts:[['因为','yīn wèi'],['他','tā'],['在','zài'],['学校','xué xiào'],['吃饭','chī fàn']]},
+{en:'It is on the table.',parts:[['它','tā'],['在','zài'],['桌子','zhuō zi']]}
+];
+let vocabQs=[],vocabI=0,grammarQs=[],grammarI=0,score=0,locked=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
+function startGame(){vocabQs=shuffle([...vocab]);grammarQs=shuffle([...grammar]);vocabI=0;grammarI=0;score=0;show('vocabSec');loadVocab()}
+function loadVocab(){locked=false;document.getElementById('vocabNext').classList.add('hidden');document.getElementById('vocabFeedback').textContent='';let q=vocabQs[vocabI];document.getElementById('qHanzi').textContent=q.zh;document.getElementById('qPinyin').textContent=q.py;document.getElementById('vocabCount').textContent=(vocabI+1)+' / '+vocabQs.length;document.getElementById('vocabBar').style.width=((vocabI)/vocabQs.length*100)+'%';let wrong=shuffle(vocab.filter(x=>x.en!==q.en)).slice(0,3);let opts=shuffle([q,...wrong]);let box=document.getElementById('options');box.innerHTML='';opts.forEach(o=>{let b=document.createElement('button');b.className='option';b.textContent=o.en;b.onclick=()=>answerVocab(b,o.en,q.en);box.appendChild(b)})}
+function answerVocab(btn,choice,ans){if(locked)return;locked=true;let buttons=[...document.querySelectorAll('.option')];if(choice===ans){btn.classList.add('correct');score++;document.getElementById('vocabFeedback').textContent='Correct!'}else{btn.classList.add('wrong');buttons.forEach(b=>{if(b.textContent===ans)b.classList.add('correct')});document.getElementById('vocabFeedback').textContent='Wrong. The correct answer is: '+ans}document.getElementById('vocabNext').classList.remove('hidden')}
+function nextVocab(){vocabI++; if(vocabI>=vocabQs.length){show('grammarSec');loadGrammar()}else loadVocab()}
+let tileId=0;
+function makeTile(pair){let d=document.createElement('div');d.className='tile';d.draggable=true;d.id='tile'+(tileId++);d.dataset.zh=pair[0];d.dataset.py=pair[1];d.ondragstart=e=>e.dataTransfer.setData('text/plain',d.id);d.innerHTML='<div class="zh">'+pair[0]+'</div><div class="py">'+pair[1]+'</div>';return d}
+function loadGrammar(){locked=false;document.getElementById('grammarFeedback').textContent='';document.getElementById('correctAnswer').classList.add('hidden');document.getElementById('grammarNext').classList.add('hidden');document.getElementById('checkGrammar').classList.remove('hidden');document.getElementById('answer').innerHTML='';document.getElementById('answer').className='answer slot';let q=grammarQs[grammarI];document.getElementById('engSentence').textContent=q.en;document.getElementById('grammarCount').textContent=(grammarI+1)+' / '+grammarQs.length;document.getElementById('grammarBar').style.width=((grammarI)/grammarQs.length*100)+'%';let distractors=[['你','nǐ'],['好','hǎo'],['岁','suì'],['几','jǐ'],['年','nián'],['了','le'],['十','shí'],['二','èr']];let bankParts=shuffle([...q.parts,...shuffle(distractors).slice(0,4)]);let bank=document.getElementById('bank');bank.innerHTML='';bankParts.forEach(p=>bank.appendChild(makeTile(p)))}
+function allowDrop(e){e.preventDefault()}
+function dropToAnswer(e){e.preventDefault();let id=e.dataTransfer.getData('text/plain');let el=document.getElementById(id);if(el)document.getElementById('answer').appendChild(el)}
+function dropToBank(e){e.preventDefault();let id=e.dataTransfer.getData('text/plain');let el=document.getElementById(id);if(el)document.getElementById('bank').appendChild(el)}
+function checkGrammar(){if(locked)return;locked=true;let q=grammarQs[grammarI];let chosen=[...document.getElementById('answer').children].map(x=>x.dataset.zh);let correct=q.parts.map(x=>x[0]);let ok=chosen.length===correct.length && chosen.every((x,i)=>x===correct[i]);let ans=document.getElementById('answer');let fb=document.getElementById('grammarFeedback');if(ok){ans.classList.add('correct');fb.textContent='Correct!';score++}else{ans.classList.add('wrong');fb.textContent='Wrong.';let html=q.parts.map(p=>'<span class="tile" style="display:inline-block;margin:4px"><div class="zh">'+p[0]+'</div><div class="py">'+p[1]+'</div></span>').join('');let ca=document.getElementById('correctAnswer');ca.innerHTML='<b>Correct answer:</b><br>'+html;ca.classList.remove('hidden')}document.getElementById('checkGrammar').classList.add('hidden');document.getElementById('grammarNext').classList.remove('hidden')}
+function nextGrammar(){grammarI++; if(grammarI>=grammarQs.length){finish()}else loadGrammar()}
+function finish(){show('resultSec');let total=vocabQs.length+grammarQs.length;let pct=Math.round(score/total*100);document.getElementById('scoreText').textContent=pct+' / 100';document.getElementById('comment').textContent=pct>=90?'Excellent work, Seamus!':pct>=70?'Good job. Keep practicing!':'Review the words and try again!'}
+</script>
+</body>
+</html>
